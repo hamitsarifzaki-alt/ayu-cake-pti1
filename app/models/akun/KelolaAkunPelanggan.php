@@ -1,0 +1,132 @@
+<?php
+/* Pencarian pelanggan, penggantian kata sandi, dan penghapusan akun. */
+
+class KelolaAkunPelanggan
+{
+    private const DATA = 'app_kelola_pelanggan';
+    public const PER_HALAMAN = 10;
+
+    /* Cari pelanggan dan bagi hasil ke beberapa halaman. */
+    public function daftar(array $input): array
+    {
+        $semua = $this->semua();
+        $cari = is_string($input['cari'] ?? null) ? mb_substr(trim($input['cari']), 0, 120) : '';
+        $hasil = array_values(array_filter($semua, static function(array $akun) use ($cari): bool {
+            return $cari === '' || mb_stripos(implode(' ', [$akun['nama'], $akun['email'], $akun['telepon'], sprintf('PLG-%03d', $akun['id'])]), $cari) !== false;
+        }));
+        $jumlahHalaman = max(1, (int) ceil(count($hasil) / self::PER_HALAMAN));
+        $diminta = !isset($input['halaman']) ? 1 : (is_string($input['halaman']) ? filter_var($input['halaman'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) : false);
+        $halaman = min($jumlahHalaman, $diminta === false ? 1 : $diminta);
+        return ['items' => array_slice($hasil, ($halaman - 1) * self::PER_HALAMAN, self::PER_HALAMAN),
+            'jumlah' => count($hasil), 'total' => count($semua), 'halaman' => $halaman,
+            'jumlahHalaman' => $jumlahHalaman, 'halamanValid' => $diminta !== false,
+            'cari' => $cari, 'perHalaman' => self::PER_HALAMAN];
+    }
+
+    /* Siapkan data pelanggan untuk daftar akun. */
+    public function semua(): array
+    {
+        $hasil = [];
+        foreach (DataModel::$data[self::DATA]['items'] as $email => $a) {
+            if (($a['email_pelanggan_dihapus'] ?? null) !== null) continue;
+            $profil = DataModel::$data['app_akun'][$email]['profil'];
+            if (($_SESSION['app_pelanggan']['email'] ?? null) === $email) $profil = $_SESSION['app_pelanggan'];
+            $hasil[] = ['id' => $a['id'], 'nama' => $profil['nama'] ?? '', 'email' => $email,
+                'telepon' => $profil['telepon'] ?? '',
+                'versi' => $a['versi']];
+        }
+        return $hasil;
+    }
+
+    /* Cari akun pelanggan berdasarkan ID. */
+    public function cari(int $id): ?array
+    {
+        foreach ($this->semua() as $a) if ($a['id'] === $id) return $a;
+        return null;
+    }
+
+    /* Periksa status akun dan akses login. */
+    public function bolehMasuk(string $email): bool
+    {
+        $akun = DataModel::$data[self::DATA]['items'][strtolower(trim($email))] ?? null;
+        return ($akun['aktif'] ?? false)
+            && ($akun['email_pelanggan_dihapus'] ?? null) === null
+            && !$this->profilBelanjaAdmin($akun['id']);
+    }
+
+    /* Tentukan apakah sandi akun boleh diganti. */
+    public function dapatUbahSandi(array $akun): bool
+    {
+        return !$this->profilBelanjaAdmin($akun['id']);
+    }
+
+    /* Kenali akun internal Admin dari relasi yang tersimpan. */
+    private function profilBelanjaAdmin(int $id): bool
+    {
+        $query = Database::connection()->prepare('SELECT 1 FROM profil_belanja_admin WHERE pelanggan_id = ?');
+        $query->execute([$id]);
+        return (bool) $query->fetchColumn();
+    }
+
+    /* Periksa versi, panjang sandi, dan konfirmasi sebelum menyimpan. */
+    public function ubahSandi(int $id, array $input): array
+    {
+        $akun = $this->cari($id);
+        if ($akun === null || !$this->dapatUbahSandi($akun)) {
+            return ['error' => 'Akun pelanggan tidak ditemukan.', 'kode' => 404];
+        }
+        if (($input['versi'] ?? null) !== (string) $akun['versi']) {
+            return ['error' => 'Data akun sudah berubah. Muat ulang detail sebelum melanjutkan.', 'kode' => 409];
+        }
+        $sandi = $input['password'] ?? null;
+        if (!is_string($sandi) || mb_strlen($sandi, 'UTF-8') < 8 || strlen($sandi) > 72 || trim($sandi) === '' || str_contains($sandi, "\0")) {
+            return ['error' => 'Isi kata sandi baru dengan minimal 8 karakter dan maksimal 72 byte.', 'kode' => 400];
+        }
+        if ($sandi !== ($input['konfirmasi_password'] ?? null)) {
+            return ['error' => 'Konfirmasi kata sandi harus sama dengan kata sandi baru.', 'kode' => 400];
+        }
+        if (password_verify($sandi, Akun::cari($akun['email'])['hash'])) {
+            return ['error' => 'Gunakan kata sandi yang berbeda dari kata sandi sebelumnya.', 'kode' => 400];
+        }
+
+        Akun::gantiSandi($akun['email'], password_hash($sandi, PASSWORD_DEFAULT));
+        DataModel::$data[self::DATA]['items'][$akun['email']]['versi']++;
+        return ['error' => null];
+    }
+
+    /* Cari pesanan yang masih berjalan. */
+    public function pesananAktif(string $email): array
+    {
+        $pesanan = DataModel::$data['app_akun'][$email]['data']['app_pesanan'] ?? [];
+        return array_filter($pesanan, static fn (array $p): bool => !in_array($p['status'], ['Selesai', 'Dibatalkan'], true));
+    }
+
+    /* Arsipkan akun setelah memeriksa pesanan aktif. */
+    public function hapus(int $id, ?string $versi): array
+    {
+        $a = $this->cari($id);
+        if ($a === null) return ['error' => 'Akun pelanggan tidak ditemukan.', 'kode' => 404];
+        if ($versi !== (string) $a['versi']) return ['error' => 'Data akun berubah. Muat ulang konfirmasi sebelum menghapus.', 'kode' => 409];
+
+        $email = $a['email'];
+        if ($this->pesananAktif($email) !== []) {
+            return ['error' => 'Akun masih memiliki pesanan aktif.', 'kode' => 409];
+        }
+        if (($_SESSION['app_pelanggan']['email'] ?? null) === $email) Akun::keluar();
+        $arsip = 'hapus:' . $id;
+        $akun = DataModel::$data['app_akun'][$email];
+        $meta = DataModel::$data[self::DATA]['items'][$email];
+        unset(DataModel::$data['app_akun'][$email], DataModel::$data[self::DATA]['items'][$email]);
+        $akun['profil']['email'] = $arsip;
+        $akun['hash'] = '';
+        $akun['auth_versi']++;
+        DataModel::$data['app_akun'][$arsip] = $akun;
+        DataModel::$data[self::DATA]['items'][$arsip] = array_replace($meta, [
+            'email' => $arsip,
+            'aktif' => false,
+            'versi' => $meta['versi'] + 1,
+            'email_pelanggan_dihapus' => $email,
+        ]);
+        return ['error' => null];
+    }
+}

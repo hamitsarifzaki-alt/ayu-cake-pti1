@@ -1,0 +1,2 @@
+# Cegah akses langsung ke controller, model, dan tampilan.
+Require all denied

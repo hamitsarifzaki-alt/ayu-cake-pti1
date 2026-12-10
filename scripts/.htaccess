@@ -1,0 +1,2 @@
+# Batasi skrip penjadwal agar tidak diakses melalui browser.
+Require all denied

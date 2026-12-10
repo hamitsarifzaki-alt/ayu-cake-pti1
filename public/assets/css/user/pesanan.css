@@ -1,0 +1,762 @@
+/* Tampilan konfirmasi pesanan, status, riwayat, dan pembayaran. */
+
+.po-cancel-dialog {
+    width: min(460px, calc(100% - 32px));
+    padding: 28px;
+}
+.po-cancel-dialog::backdrop { background: rgb(42 18 12 / 65%); }
+.po-cancel-dialog h2 { margin: 0 0 12px; font-size: 22px; }
+.po-cancel-dialog p { color: #78665d; line-height: 1.6; }
+.po-cancel-dialog .po-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.po-cancel-dialog .po-button { min-width: 0; padding-inline: 12px; }
+
+.pb-page { padding: 32px 0 80px; }
+
+.pb-breadcrumb {
+    gap: 8px;
+    padding: 9px 18px;
+    margin-bottom: 18px;
+    font-size: 11px;
+}
+
+.pb-page h1 {
+    margin: 0 0 10px;
+    color: #fff9f0;
+    font-size: clamp(25px, 2.5vw, 34px);
+    line-height: 1.3;
+}
+
+.pb-lead {
+    margin: 0 0 22px;
+    color: #dcc9b5;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.pb-back {
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+.pb-panel { padding: 32px; }
+
+.pb-success {
+    position: relative;
+    padding: 0 20px 28px;
+    border-bottom: 1px solid #eadbc7;
+    text-align: center;
+}
+
+.pb-success::before,
+.pb-success::after {
+    content: "";
+    position: absolute;
+    top: 40px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #ffefd7;
+    box-shadow: 20px 30px 0 -3px #d98f39;
+}
+
+.pb-success::before { left: 28px; }
+
+.pb-success::after { right: 45px; }
+
+.pb-check {
+    display: grid;
+    place-items: center;
+    width: 88px;
+    height: 88px;
+    margin: 0 auto 22px;
+    border-radius: 50%;
+    background: #eaf3e8;
+    color: #47794e;
+}
+
+.pb-check svg {
+    width: 54px;
+    height: 54px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.pb-success h2 {
+    margin: 0 0 12px;
+    color: #3e2723;
+    font-size: clamp(24px, 2.5vw, 32px);
+    line-height: 1.35;
+}
+
+.pb-success p {
+    margin: 0;
+    color: #78665d;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.pb-status {
+    display: inline-block;
+    min-width: 260px;
+    max-width: 100%;
+    margin-top: 18px;
+    padding: 11px 24px;
+    border-radius: 999px;
+    background: #fff0d8;
+    color: #a04a15;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.pb-section { padding-top: 24px; }
+
+.pb-section h3,
+.pb-notice h3 {
+    margin: 0 0 20px;
+    font-size: 20px;
+    line-height: 1.4;
+}
+
+.pb-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 38px;
+    margin: 0 0 24px;
+}
+
+.pb-info-grid div { min-width: 0; }
+
+.pb-info-grid dt {
+    margin-bottom: 7px;
+    color: #78665d;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.pb-info-grid dd {
+    margin: 0;
+    color: #3e2723;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.pb-address { padding: 18px 20px; }
+
+.pb-address span {
+    display: block;
+    margin-bottom: 7px;
+    color: #78665d;
+    font-size: 13px;
+}
+
+.pb-address strong {
+    display: block;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.pb-address p,
+.pb-order-note {
+    margin: 7px 0 0;
+    color: #78665d;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.pb-order-note { margin-top: 18px; }
+
+.pb-cost {
+    margin-top: 30px;
+    padding: 20px;
+}
+
+.pb-cost-row {
+    margin-bottom: 14px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Ukuran kolom bank tujuan pada checkout. */
+.co-payment-bank-field { max-width: 540px; margin-top: 18px; }
+
+.pb-cost-row:last-child { margin-bottom: 0; }
+
+.pb-cost-total {
+    margin-top: 16px;
+    padding-top: 16px;
+    font-size: 16px;
+}
+
+.pb-cost-total > strong:last-child {
+    color: #a04a15;
+    font-size: clamp(16px, 2vw, 23px);
+}
+
+.pb-notice {
+    margin-top: 28px;
+    padding: 20px;
+    border-radius: 12px;
+    background: #fff0d8;
+    color: #a04a15;
+}
+
+.pb-notice > span {
+    display: block;
+    font-size: 14px;
+}
+
+.pb-deadline {
+    display: block;
+    margin-top: 8px;
+    font-size: 19px;
+    line-height: 1.5;
+}
+
+.pb-notice h3 {
+    margin-bottom: 10px;
+    font-size: 17px;
+}
+
+.pb-notice ol {
+    margin: 0;
+    padding-left: 22px;
+    color: #78665d;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.pb-notice p {
+    margin: 12px 0 0;
+    color: #78665d;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.pb-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    margin-top: 36px;
+}
+
+.pb-button {
+    padding: 14px 20px;
+    border-radius: 9px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+/* STATUS DAN DETAIL PESANAN PELANGGAN */
+
+.po-page { padding: 36px 0 72px; }
+
+.po-breadcrumb {
+    display: inline-block;
+    padding: 8px 18px;
+    margin-bottom: 18px;
+    font-size: 10px;
+}
+
+.po-page h1 {
+    margin: 0 0 8px;
+    color: #fff9f0;
+    font-size: clamp(26px, 3vw, 36px);
+    line-height: 1.3;
+}
+
+.po-lead {
+    margin: 0 0 12px;
+    color: #dcc9b5;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.po-back {
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+
+.po-panel {
+    padding: 30px;
+    border-radius: 14px;
+}
+
+.po-panel h2 {
+    margin: 0;
+    color: #3e2723;
+    font-size: 23px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.po-panel h3 {
+    margin: 0 0 10px;
+    color: #3e2723;
+    font-size: 19px;
+    line-height: 1.5;
+}
+
+.po-panel h4 {
+    margin: 0 0 10px;
+    font-size: 14px;
+}
+
+.po-muted {
+    margin: 6px 0;
+    color: #78665d;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.po-heading-row,
+.po-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.po-badge {
+    display: inline-block;
+    padding: 9px 22px;
+    border-radius: 999px;
+    background: #fff0d8;
+    color: #a04a15;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.po-badge-blue {
+    background: #e9f1fc;
+    color: #345c88;
+}
+
+.po-badge-green {
+    background: #eaf3e8;
+    color: #47794e;
+}
+
+.po-badge-red {
+    background: #fbecea;
+    color: #a6382c;
+}
+
+.po-list {
+    display: grid;
+    gap: 22px;
+    margin-top: 24px;
+}
+
+.po-card { padding: 20px; }
+
+.po-card-head {
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eadbc7;
+}
+
+.po-card-head h3 {
+    margin: 0;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.po-product-row {
+    grid-template-columns: 68px minmax(0, 1fr) minmax(180px, 260px);
+    padding: 18px 0;
+}
+
+.po-product-copy > strong {
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.po-price > strong {
+    display: block;
+    margin: 5px 0;
+    font-size: 21px;
+}
+
+.po-price small {
+    display: block;
+    color: #a04a15;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.po-notice {
+    margin: 10px 0 18px;
+    padding: 16px;
+    border-radius: 9px;
+    background: #fff9f0;
+    color: #78665d;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.po-notice-gold {
+    margin-top: 22px;
+    background: #fff0d8;
+    color: #a04a15;
+}
+
+.po-notice p { margin: 6px 0 0; }
+
+.po-deadline {
+    display: block;
+    margin-top: 6px;
+    font-size: 20px;
+    line-height: 1.5;
+}
+
+.po-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.po-actions form { margin: 0; }
+
+.po-right { margin-left: auto; }
+
+.po-button {
+    min-height: 44px;
+    min-width: 180px;
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.po-primary { border-color: #a04a15; }
+
+.po-danger {
+    background: #fff;
+    border-color: #edb4ac;
+    color: #b33b2f;
+}
+
+.po-danger:hover { background: #fff1ef; }
+
+.po-button:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.po-section {
+    margin-top: 26px;
+    padding-top: 24px;
+    border-top: 1px solid #eadbc7;
+}
+
+.po-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 32px;
+    margin: 20px 0;
+}
+
+.po-info-grid dt {
+    margin-bottom: 7px;
+    color: #78665d;
+    font-size: 13px;
+}
+
+.po-info-grid dd {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.po-white-box {
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 9px;
+}
+
+.po-white-box p {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.po-white-box .po-info-grid { margin: 12px 0; }
+
+.po-table-wrap {
+    margin-top: 18px;
+    overflow-x: auto;
+}
+
+.po-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    text-align: left;
+}
+
+.po-table th {
+    padding: 14px;
+    background: #fff0d8;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.po-table td {
+    padding: 20px 14px;
+    border-bottom: 1px solid #eadbc7;
+    line-height: 1.6;
+}
+
+.po-table th:last-child,
+.po-table td:last-child { text-align: right; }
+
+.po-payment { margin: 20px 0 0; }
+
+.po-payment > div { padding: 10px 0; }
+
+.po-payment dt {
+    color: #78665d;
+    font-size: 14px;
+}
+
+.po-payment dd {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: right;
+    line-height: 1.6;
+}
+
+.po-payment .po-payment-total {
+    margin-top: 12px;
+    padding: 16px;
+    border-radius: 9px;
+    background: #fff0d8;
+}
+
+.po-payment-total dt {
+    color: #3e2723;
+    font-weight: 700;
+}
+
+.po-payment-total dd {
+    color: #a04a15;
+    font-size: 21px;
+}
+
+.po-timeline {
+    margin: 20px 0 0 5px;
+    padding: 0;
+    list-style: none;
+}
+
+.po-timeline li {
+    position: relative;
+    padding: 0 0 20px 22px;
+    border-left: 2px solid #eadbc7;
+}
+
+.po-timeline li::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: -6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #a04a15;
+}
+
+.po-timeline li:last-child { padding-bottom: 0; }
+
+.po-timeline strong { font-size: 14px; }
+
+.po-detail-actions {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid #eadbc7;
+}
+
+.po-footnote { margin-top: 16px; }
+
+.po-empty {
+    padding: 36px 12px;
+    text-align: center;
+}
+
+.po-empty p {
+    margin-bottom: 22px;
+    color: #78665d;
+    line-height: 1.7;
+}
+
+/* FOTO PRODUK PADA STATUS PESANAN */
+
+.po-product-photo,
+.po-photo-empty {
+    width: 68px;
+    height: 68px;
+    border-radius: 9px;
+}
+
+.po-product-photo { background: #f4e6d6; }
+
+.po-photo-empty {
+    padding: 5px;
+    background: #fff0d8;
+    font-size: 10px;
+}
+
+/* PEMBAYARAN DAN UNGGAH BUKTI */
+
+.pay-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.pay-heading > span {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 29px;
+    width: 29px;
+    height: 29px;
+    border-radius: 50%;
+    background: #fff0d8;
+    color: #a04a15;
+    font-size: 14px;
+}
+
+.pay-method { color: #a04a15; }
+
+.pay-steps {
+    counter-reset: pay-step;
+    padding: 0;
+    margin: 18px 0 0;
+    list-style: none;
+}
+
+.pay-steps li {
+    position: relative;
+    padding: 0 0 20px 39px;
+    color: #78665d;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.pay-steps li::before {
+    counter-increment: pay-step;
+    content: counter(pay-step);
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #fff0d8;
+    color: #a04a15;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.pay-upload-box {
+    margin-top: 24px;
+    padding: 30px 20px;
+    border: 1px dashed #d8c3a9;
+    border-radius: 10px;
+    background: #fff;
+    text-align: center;
+}
+
+.pay-upload-box > strong {
+    display: block;
+    font-size: 16px;
+}
+
+.pay-upload-box .po-muted { overflow-wrap: anywhere; }
+
+.pay-file-label {
+    position: relative;
+    margin-top: 12px;
+    overflow: hidden;
+}
+
+.pay-file-label input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+#pay-preview-wrap { margin-top: 24px; }
+
+#pay-preview {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 350px;
+    margin: auto;
+    border: 1px solid #eadbc7;
+    border-radius: 8px;
+    object-fit: contain;
+}
+
+.pay-error {
+    margin: 16px 0;
+    padding: 14px 16px;
+    border: 1px solid #edb4ac;
+    border-radius: 8px;
+    background: #fff1ef;
+    color: #a6382c;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.pay-submit { width: 100%; }
+
+.pay-submit:disabled {
+    border-color: #e6ddd3;
+    background: #e6ddd3;
+    color: #78665d;
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+.pay-footnote {
+    margin-top: 16px;
+    text-align: center;
+}
+
+/* Riwayat Pesanan: memakai komponen pesanan yang sama dengan halaman status. */
+.rh-page { padding-bottom: 88px; }
+.rh-page .po-lead { margin-bottom: 26px; }
+.rh-page .po-back { margin-bottom: 28px; }
+.rh-page .po-panel { padding: 28px 28px 52px; }
+.rh-page .po-heading-row > .po-badge { min-width: 146px; }
+.rh-page .po-card-head > .po-badge { min-width: 180px; }
+.rh-page .po-product-row { grid-template-columns: 84px minmax(0,1fr) minmax(170px,250px); gap: 20px; }
+.rh-page .po-product-photo, .rh-page .po-photo-empty { width: 84px; height: 84px; }
+.rh-page .po-price small { color: #78665d; }
+.rh-page .po-notice { margin: 0 0 20px; }
+.rh-page .rh-cancelled { background: #fbecea; color: #b74333; }
+.rh-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
+.rh-actions .po-button { min-width: 210px; }
+.rh-empty-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
